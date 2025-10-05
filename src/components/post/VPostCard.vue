@@ -1,38 +1,32 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { profileService } from '@/services/profile.service'
-import VLikeButton from './VLikeButton.vue'
-import VButton from '@/components/common/VButton.vue'
-import VDeletePostButton from './VDeletePostButton.vue'
-import type { Post } from '@/interfaces/post.inteface'
 import { RouterLink } from 'vue-router'
+import type { Post } from '@/interfaces/post.interface'
 
-const props = defineProps<{ post: Post }>()
 
-const user = computed(() => profileService.getProfile(props.post.userId))
+defineProps<{
+  post: Post
+}>()
 </script>
 
 <template>
-  <div class="rounded-xl shadow bg-white flex flex-col overflow-hidden">
-    <img v-if="post.imageUrl" :src="post.imageUrl" class="w-full h-48 object-cover" />
+  <RouterLink :to="`/posts/${post.id}`" class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-shadow">
+    <div class="h-48 overflow-hidden">
+      <img :src="post.imageUrl" class="w-full h-full object-cover" :alt="post.caption" />
+    </div>
     <div class="p-4 flex flex-col gap-2">
-      <div>
-        <span class="font-bold text-pink-600">{{ user?.name || 'Unknown User' }}</span>
-        <span class="text-xs text-gray-400 ml-2">({{ post.userId }})</span>
+      <div class="flex justify-between items-start">
+        <h3 class="font-medium text-pink-600 truncate">{{ post.userProfileName }}</h3>
+        <span class="text-xs text-gray-400">{{ post.timeAgo }}</span>
       </div>
-      <div class="text-sm text-gray-700 break-words">{{ post.caption }}</div>
-      <div class="flex items-center justify-between mt-2">
-        <span class="text-xs text-gray-400">{{ post.createdAt.toLocaleString() }}</span>
-        <VLikeButton :postId="post.id" :likes="post.likes" :readonly="true" />
-      </div>
-      <div class="flex flex-row gap-2 mt-2">
-        <RouterLink :to="`/posts/${post.id}`" class="flex-1">
-          <VButton class="detail-button w-full">Lihat Detail</VButton>
-        </RouterLink>
-        <VDeletePostButton :postId="post.id" class="flex-1" />
+      <p class="text-gray-700 line-clamp-2">{{ post.caption }}</p>
+      <div class="flex justify-between items-center mt-2">
+        <!-- Like count -->
+        <span class="text-pink-600 font-semibold flex items-center gap-1">
+          ❤️ {{ post.likeCount }}
+        </span>
       </div>
     </div>
-  </div>
+  </RouterLink>
 </template>
 
 <style scoped>

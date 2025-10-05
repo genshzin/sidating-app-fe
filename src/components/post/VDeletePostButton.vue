@@ -1,33 +1,35 @@
 <script setup lang="ts">
-import { postService } from '@/services/post.service'
-import { toast } from 'vue-sonner'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { usePostStore } from '@/stores/post/post.store'
 import VButton from '@/components/common/VButton.vue'
-
 const props = defineProps<{ postId: string }>()
 const emit = defineEmits(['deleted'])
 const router = useRouter()
+const postStore = usePostStore()
 
-const handleDelete = () => {
-  if (postService.deletePost(props.postId)) {
-    toast.success('Post berhasil dihapus')
+const handleDelete = async () => {
+  const success = await postStore.deletePost(props.postId)
+  if (success) {
     emit('deleted', props.postId)
-    // Optional: redirect jika di detail
-    if (router.currentRoute.value.name === 'detail-post') {
-      router.push('/posts')
-    }
-  } else {
-    toast.error('Gagal menghapus post')
+    router.push('/posts')
   }
 }
 </script>
 
 <template>
-  <VButton @click="handleDelete" class="delete-button">Hapus</VButton>
+  <VButton 
+    @click="handleDelete" 
+    :disabled="postStore.loading" 
+    class="delete-button"
+  >
+    <span v-if="postStore.loading" class="inline-block animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full mr-2"></span>
+    Hapus
+  </VButton>
 </template>
 
 <style scoped>
 @reference "@/assets/main.css";
-
 .delete-button { @apply bg-red-500 hover:bg-red-700 text-white }
 </style>
+      
