@@ -56,13 +56,11 @@ export const useUserProfileStore = defineStore('userProfile', {
 
             try {
                 const response = await axios.post<CommonResponseInterface<UserProfile>>(`${baseUserProfileUrl}/create`, profileData);
-                // Jika sukses (status 201), push ke array dan return data
                 this.profiles.push(response.data.data);
                 toast.success('Profil berhasil dibuat');
                 return response.data.data;
             } catch (error: any) {
                 this.error = error instanceof Error ? error.message : 'Unknown error';
-                // Periksa status code dari error.response
                 if (error.response && error.response.status === 400) {
                     toast.warning('Gagal membuat profil: Data tidak valid atau ada kesalahan pada permintaan.');
                 } else {
@@ -79,12 +77,10 @@ export const useUserProfileStore = defineStore('userProfile', {
 
             try {
                 const response = await axios.put<CommonResponseInterface<UserProfile>>(`${baseUserProfileUrl}/update`, profileData);
-                // Jika sukses (status 200), tampilkan toast sukses
                 toast.success('Profil berhasil diperbarui');
                 return response.data.data;
             } catch (error: any) {
                 this.error = error instanceof Error ? error.message : 'Unknown error';
-                // Periksa status code dari error.response
                 if (error.response && error.response.status === 400) {
                     toast.warning('Gagal memperbarui profil: Data tidak valid atau ada kesalahan pada permintaan.');
                 } else if (error.response && error.response.status === 404) {
@@ -106,7 +102,6 @@ export const useUserProfileStore = defineStore('userProfile', {
                 toast.success('Profil berhasil dihapus: Data profil telah berhasil dihapus.');
             } catch (error: any) {
                 this.error = error instanceof Error ? error.message : 'Unknown error';
-                // Periksa status code dari error.response
                 if (error.response && error.response.status === 404) {
                     toast.warning('Profil tidak ditemukan: Data profil yang akan dihapus tidak ditemukan.');
                 } else {

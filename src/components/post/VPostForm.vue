@@ -35,15 +35,12 @@ onMounted(async () => {
 });
 
 const handleSubmit = async () => {
-  // Ensure all required fields are properly formatted using the correct field name
   const postData: PostRequest = {
-    userProfileId: model.userProfileId.value, // Changed from userId to userProfileId
+    userProfileId: model.userProfileId.value, 
     imageUrl: model.imageUrl.value,
     caption: model.caption.value
   };
   
-  // Log the request payload for debugging
-  console.log('Submitting post data:', postData);
   
   await props.action(postData);
 };

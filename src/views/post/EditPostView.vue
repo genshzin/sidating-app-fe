@@ -12,7 +12,7 @@ const postStore = usePostStore();
 const postId = route.params.id as string;
 
 const postModel = reactive<PostRequest>({
-  userProfileId: '', // Changed from userId to userProfileId
+  userProfileId: '', 
   imageUrl: '',
   caption: ''
 });
@@ -25,7 +25,6 @@ onMounted(async () => {
     return;
   }
   
-  // Gunakan field dari response langsung
   postModel.userProfileId = existingPost.userProfileId;
   postModel.imageUrl = existingPost.imageUrl;
   postModel.caption = existingPost.caption;
