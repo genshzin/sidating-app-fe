@@ -1,4 +1,4 @@
-import type { Post, PostRequest } from "@/interfaces/post.inteface";
+import type { Post, PostRequest } from "@/interfaces/post.interface";
 import { v4 as uuidv4 } from "uuid";
 
 const posts: Post[] = [
