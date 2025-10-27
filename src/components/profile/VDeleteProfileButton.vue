@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import VButton from '../common/VButton.vue'
-import { profileService } from '@/services/profile.service'
+import { useUserProfileStore } from '@/stores/profile/profile.store'
 import { toast } from 'vue-sonner'
 
 const emit = defineEmits(['deleted'])
@@ -12,13 +12,14 @@ const { profileId } = defineProps({
   },
 })
 
-const deleteProfile = () => {
-  const removed = profileService.deleteProfile(profileId)
-  if (removed) {
-    toast.success('Profile deleted successfully')
+const userProfileStore = useUserProfileStore()
+
+const deleteProfile = async () => {
+  try {
+    await userProfileStore.deleteProfile(profileId)
     emit('deleted', profileId)
-  } else {
-    toast.error('Failed to delete profile')
+  } catch (error) {
+    console.error('Error deleting profile:', error)
   }
 }
 </script>
