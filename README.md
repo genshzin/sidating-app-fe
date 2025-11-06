@@ -50,11 +50,16 @@ Git revert adalah perintah untuk membatalkan perubahan dari commit tertentu deng
 Ref: https://www.geeksforgeeks.org/git/git-difference-between-git-revert-checkout-and-reset/
 
 Pertanyaan 8
+
 ref: https://numergent.com/2016-12/Branching-workflow-git-flow-and-github-flow.html
 
-![image info](./tutorial-6/q-8.png)
+
+![click here](https://gitlab.cs.ui.ac.id/apap-2025/praktikum-fe/sidating-app-fe-2306165553/-/raw/feat/tutorial-6/images/q-8.jpg)
 
 Pertanyaan 9
+
 ref: https://numergent.com/2016-12/Branching-workflow-git-flow-and-github-flow.html
 
-![image info](./tutorial-6/q-9.png)
+![click here](https://gitlab.cs.ui.ac.id/apap-2025/praktikum-fe/sidating-app-fe-2306165553/-/raw/feat/tutorial-6/images/q-9.jpg)
+
+
