@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import VPostForm from '@/components/post/VPostForm.vue';
 import { usePostStore } from '@/stores/post/post.store';
 import type { PostRequest } from '@/interfaces/post.interface';
+import { canAccessPost } from '@/lib/rbac';
 
 const route = useRoute();
 const router = useRouter();
@@ -22,6 +23,10 @@ onMounted(async () => {
   
   if (!existingPost) {
     router.replace('/posts');
+    return;
+  }
+  if (!canAccessPost(existingPost.userProfileId)) {
+    router.replace('/');
     return;
   }
   
