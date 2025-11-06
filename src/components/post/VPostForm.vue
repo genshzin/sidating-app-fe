@@ -32,7 +32,9 @@ watch(() => model, (newValue) => {
 }, { deep: true });
 
 onMounted(async () => {
-  await userProfileStore.fetchProfiles();
+  if (canSelectAnyUserForPost()) {
+    await userProfileStore.fetchProfiles();
+  }
   const enforcedId = getEnforcedUserIdForPost();
   if (enforcedId && !canSelectAnyUserForPost()) {
     model.userProfileId.value = enforcedId;

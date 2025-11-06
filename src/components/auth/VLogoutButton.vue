@@ -2,15 +2,13 @@
 import VButton from '../common/VButton.vue'
 import { useAuthStore } from '@/stores/auth/auth.store'
 import { useRouter } from 'vue-router'
-import { toast } from 'vue-sonner'
 
 const authStore = useAuthStore()
 const router = useRouter()
 
-function handleLogout() {
-  authStore.logout()
+async function handleLogout() {
+  await authStore.logout()
   router.push('/login')
-  toast.error('Logout failed')
 }
 </script>
 

@@ -14,7 +14,9 @@ const userProfileStore = useUserProfileStore()
 const filter = ref({ ...props.modelValue })
 
 onMounted(async () => {
-  await userProfileStore.fetchProfiles()
+  if (isAdmin()) {
+    await userProfileStore.fetchProfiles()
+  }
 })
 
 watch(filter, (val) => {

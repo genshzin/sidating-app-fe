@@ -23,7 +23,9 @@ const getPost = async () => {
 }
 
 onMounted(async () => {
-  await userProfileStore.fetchProfiles()
+  if (canSelectAnyUserForPost()) {
+    await userProfileStore.fetchProfiles()
+  }
   await getPost()
   
   if (!post.value) {

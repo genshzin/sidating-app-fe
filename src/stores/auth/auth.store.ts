@@ -43,9 +43,13 @@ export const useAuthStore = defineStore('auth', {
 
         setLocalStorage('token', this.token);
         setLocalStorage('user', this.user);
-      } catch (error) {
+      } catch (error: any) {
         this.error = error instanceof Error ? error.message : 'Unknown error';
-        toast.error(`Error saat memuat post: ${this.error}`);
+        if (axios.isAxiosError(error) && error.response?.status === 401) {
+          toast.warning('Login gagal: email atau kata sandi salah');
+        } else {
+          toast.error(`Error saat login: ${this.error}`);
+        }
       } finally {
         this.loading = false;
       }
