@@ -7,6 +7,7 @@ import VButton from '@/components/common/VButton.vue'
 import VDeletePostButton from '@/components/post/VDeletePostButton.vue'
 import VSelect from '@/components/common/VSelect.vue'
 import type { Post } from '@/interfaces/post.interface'
+import { canAccessPost, canSelectAnyUserForPost, getEnforcedUserIdForPost } from '@/lib/rbac'
 
 const route = useRoute()
 const router = useRouter()
@@ -22,11 +23,17 @@ const getPost = async () => {
 }
 
 onMounted(async () => {
-  await userProfileStore.fetchProfiles()
+  if (canSelectAnyUserForPost()) {
+    await userProfileStore.fetchProfiles()
+  }
   await getPost()
   
   if (!post.value) {
     router.replace('/posts')
+  }
+  const enforcedId = getEnforcedUserIdForPost()
+  if (enforcedId) {
+    selectedUserId.value = enforcedId
   }
 })
 console.log(post)
@@ -34,10 +41,13 @@ console.log(post)
 // Like button logic
 const likeLoading = ref(false)
 const likePost = async () => {
-  if (!post.value || !selectedUserId.value) return
+  if (!post.value) return
   likeLoading.value = true
-  await postStore.likePost(post.value.id, selectedUserId.value)
-  await getPost()
+  const userId = canSelectAnyUserForPost() ? selectedUserId.value : (getEnforcedUserIdForPost() || '')
+  if (userId) {
+    await postStore.likePost(post.value.id, userId)
+    await getPost()
+  }
   likeLoading.value = false
 }
 
@@ -62,13 +72,15 @@ const goEdit = () => router.push(`/posts/${post.value?.id}/edit`)
     <div class="text-lg">{{ post.caption }}</div>
     <!-- Like user select, button and count -->
     <div class="flex items-center gap-2 mt-2">
-      <VSelect v-model="selectedUserId" id="like-user" name="like-user" required style="min-width: 160px;">
-        <option value="">Pilih User...</option>
-        <option v-for="profile in userProfileStore.profiles" :key="profile.id" :value="profile.id">
-          {{ profile.name }}
-        </option>
-      </VSelect>
-      <VButton @click="likePost" :disabled="likeLoading || !selectedUserId" class="like-button">
+      <template v-if="canSelectAnyUserForPost()">
+        <VSelect v-model="selectedUserId" id="like-user" name="like-user" required style="min-width: 160px;">
+          <option value="">Pilih User...</option>
+          <option v-for="profile in userProfileStore.profiles" :key="profile.id" :value="profile.id">
+            {{ profile.name }}
+          </option>
+        </VSelect>
+      </template>
+      <VButton @click="likePost" :disabled="likeLoading" class="like-button">
         <span v-if="likeLoading" class="animate-spin inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full mr-1"></span>
         ♥ Like
       </VButton>
@@ -77,8 +89,8 @@ const goEdit = () => router.push(`/posts/${post.value?.id}/edit`)
     </div>
     <div class="flex gap-2 mt-2">
       <VButton @click="router.back()" class="back-button">Back</VButton>
-      <VButton @click="goEdit" class="edit-button">Edit</VButton>
-      <VDeletePostButton :postId="post.id" />
+      <VButton v-if="canAccessPost(post.userProfileId)" @click="goEdit" class="edit-button">Edit</VButton>
+      <VDeletePostButton v-if="canAccessPost(post.userProfileId)" :postId="post.id" />
     </div>
   </div>
   <div v-else class="text-center py-10 text-gray-400">Post tidak ditemukan.</div>

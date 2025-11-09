@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import axios from "axios";
 import { toast } from 'vue-sonner';
 import type { CommonResponseInterface } from '@/interfaces/common.response.interface';
+import { handleAuthError, getAuthToken } from '@/lib/auth';
 
 const baseUserProfileUrl = import.meta.env.VITE_API_URL + '/profile';
 
@@ -16,9 +17,14 @@ export const useUserProfileStore = defineStore('userProfile', {
         async fetchProfiles() {
             this.loading = true;
             this.error = null;
-
+            const token = getAuthToken();
+            console.log('DEBUG TOKEN:', token);
             try {
-                const response = await axios.get<CommonResponseInterface<UserProfile[]>>(baseUserProfileUrl);
+                const response = await axios.get<CommonResponseInterface<UserProfile[]>>(baseUserProfileUrl, {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                });
                 this.profiles = response.data.data;
                 if (this.profiles.length === 0) {
                     toast.warning('Data profil kosong')
@@ -27,7 +33,11 @@ export const useUserProfileStore = defineStore('userProfile', {
                     toast.success('Data profil berhasil dimuat')
                 }
                 return response.data.data;
-            } catch (error) {
+            } catch (error: any) {
+                if (axios.isAxiosError(error) && error.response) {
+                    const router = (await import('vue-router')).useRouter();
+                    await handleAuthError(error.response.status, router);
+                }
                 this.error = error instanceof Error ? error.message : 'Unknown error';
                 toast.error(`Error saat memuat profil: ${this.error}`);
             } finally {
@@ -38,10 +48,19 @@ export const useUserProfileStore = defineStore('userProfile', {
         async getProfileById(profileId: string) {
             this.loading = true;
             this.error = null;
+            const token = getAuthToken();
             try {
-                const response = await axios.get<CommonResponseInterface<UserProfile>>(`${baseUserProfileUrl}/${profileId}`);
+                const response = await axios.get<CommonResponseInterface<UserProfile>>(`${baseUserProfileUrl}/${profileId}`, {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                });
                 return response.data.data;
             } catch (error) {
+                if (axios.isAxiosError(error) && error.response) {
+                    const router = (await import('vue-router')).useRouter();
+                    await handleAuthError(error.response.status, router);
+                }
                 this.error = error instanceof Error ? error.message : 'Unknown error';
                 toast.error(`Error saat memuat profil: ${this.error}`);
                 return null;
@@ -71,15 +90,23 @@ export const useUserProfileStore = defineStore('userProfile', {
             }
         },
 
-        async updateProfile(profileData: UserProfileRequest) {
+        async updateProfile(profileData: UserProfileRequest, router: any) {
             this.loading = true;
             this.error = null;
+            const token = getAuthToken();
 
             try {
-                const response = await axios.put<CommonResponseInterface<UserProfile>>(`${baseUserProfileUrl}/update`, profileData);
+                const response = await axios.put<CommonResponseInterface<UserProfile>>(`${baseUserProfileUrl}/update`, profileData, {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                });
                 toast.success('Profil berhasil diperbarui');
                 return response.data.data;
             } catch (error: any) {
+                if (axios.isAxiosError(error) && error.response) {
+                    await handleAuthError(error.response.status, router);
+                }
                 this.error = error instanceof Error ? error.message : 'Unknown error';
                 if (error.response && error.response.status === 400) {
                     toast.warning('Gagal memperbarui profil: Data tidak valid atau ada kesalahan pada permintaan.');
@@ -96,11 +123,20 @@ export const useUserProfileStore = defineStore('userProfile', {
         async deleteProfile(profileId: string) {
             this.loading = true;
             this.error = null;
+            const token = getAuthToken();
             try {
-                const response = await axios.delete<CommonResponseInterface<UserProfile>>(`${baseUserProfileUrl}/delete/${profileId}`);
+                const response = await axios.delete<CommonResponseInterface<UserProfile>>(`${baseUserProfileUrl}/delete/${profileId}`, {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                });
                 await this.fetchProfiles();
                 toast.success('Profil berhasil dihapus: Data profil telah berhasil dihapus.');
             } catch (error: any) {
+                if (axios.isAxiosError(error) && error.response) {
+                    const router = (await import('vue-router')).useRouter();
+                    await handleAuthError(error.response.status, router);
+                }
                 this.error = error instanceof Error ? error.message : 'Unknown error';
                 if (error.response && error.response.status === 404) {
                     toast.warning('Profil tidak ditemukan: Data profil yang akan dihapus tidak ditemukan.');

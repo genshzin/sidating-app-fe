@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { profileService } from '@/services/profile.service'
 import { format } from 'date-fns'
 import VButton from '@/components/common/VButton.vue'
 import type { UserProfile } from '@/interfaces/profile.interface'
 import { useUserProfileStore } from '@/stores/profile/profile.store'
+import { canAccessProfile } from '@/lib/rbac'
 
 const route = useRoute()
 const router = useRouter()
@@ -17,6 +17,8 @@ const { id: profileId } = route.params as { id: string }
 const profile = ref(undefined as undefined | UserProfile)
 
 const getProfile = async () => {
+  console.log('Fetching profile:', profileId)
+  console.log('Can access profile:', canAccessProfile(profileId))
   const getUserProfileResponse = await userProfileStore.getProfileById(profileId as string)
   profile.value = getUserProfileResponse ?? undefined
 }
@@ -24,6 +26,7 @@ const getProfile = async () => {
 onMounted(async () => {
   await getProfile()
   if (!profile.value) {
+    console.log('Profile not found, redirecting to /profiles')
     router.replace('/profiles')
   }
 })

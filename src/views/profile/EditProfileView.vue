@@ -51,7 +51,7 @@ const updateProfile = async (bodyRequest: UserProfileRequest) => {
   const result = await userProfileStore.updateProfile({
     id,
     ...bodyRequest,
-  })
+  }, router)
 
   if (result) {
     router.push('/profiles')

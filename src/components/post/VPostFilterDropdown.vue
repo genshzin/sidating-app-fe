@@ -3,6 +3,7 @@ import VDropdown from '../common/VDropdown.vue'
 import { ref, watch, onMounted } from 'vue'
 import { useUserProfileStore } from '@/stores/profile/profile.store'
 import type { UserProfile } from '@/interfaces/profile.interface'
+import { isAdmin } from '@/lib/rbac'
 
 const props = defineProps<{
   modelValue: { userId: string, sort: string }
@@ -13,7 +14,9 @@ const userProfileStore = useUserProfileStore()
 const filter = ref({ ...props.modelValue })
 
 onMounted(async () => {
-  await userProfileStore.fetchProfiles()
+  if (isAdmin()) {
+    await userProfileStore.fetchProfiles()
+  }
 })
 
 watch(filter, (val) => {
@@ -24,7 +27,7 @@ watch(filter, (val) => {
 
 <template>
   <div class="flex gap-4 items-end">
-    <VDropdown v-model="filter.userId" label="Filter User" id="filter-user">
+    <VDropdown v-if="isAdmin()" v-model="filter.userId" label="Filter User" id="filter-user">
       <option value="">Semua User</option>
       <option v-for="u in userProfileStore.profiles" :key="u.id" :value="u.id">{{ u.name }}</option>
     </VDropdown>
