@@ -18,7 +18,7 @@ export const useUserProfileStore = defineStore('userProfile', {
             this.loading = true;
             this.error = null;
             const token = getAuthToken();
-            console.log('DEBUG TOKEN:', token);
+            
             try {
                 const response = await axios.get<CommonResponseInterface<UserProfile[]>>(baseUserProfileUrl, {
                     headers: {
@@ -69,22 +69,37 @@ export const useUserProfileStore = defineStore('userProfile', {
             }
         },
 
-        async createProfile(profileData: UserProfileRequest) {
+        async createProfile(profileData: UserProfileRequest & { username?: string; password?: string; roleName?: string }) {
             this.loading = true;
             this.error = null;
 
             try {
-                const response = await axios.post<CommonResponseInterface<UserProfile>>(`${baseUserProfileUrl}/create`, profileData);
+
+                const requestData = {
+                    ...profileData,
+                    username: profileData.username || '',
+                    password: profileData.password || '', 
+                    roleName: profileData.roleName || 'User',
+                    isActive: true
+                };
+
+                const response = await axios.post<CommonResponseInterface<UserProfile>>(`${baseUserProfileUrl}/create`, requestData);
                 this.profiles.push(response.data.data);
+                
                 toast.success('Profil berhasil dibuat');
                 return response.data.data;
             } catch (error: any) {
                 this.error = error instanceof Error ? error.message : 'Unknown error';
                 if (error.response && error.response.status === 400) {
-                    toast.warning('Gagal membuat profil: Data tidak valid atau ada kesalahan pada permintaan.');
+                    const errorMessage = error.response.data?.message || 'Data tidak valid atau ada kesalahan pada permintaan.';
+                    toast.warning(`Gagal membuat profil: ${errorMessage}`);
+                } else if (error.response && error.response.status === 500) {
+                    const errorMessage = error.response.data?.message || 'Username sudah digunakan.';
+                    toast.warning(`Gagal membuat profil: ${errorMessage}`);
                 } else {
                     toast.error(`Error saat membuat profil: ${this.error}`);
                 }
+                throw error;
             } finally {
                 this.loading = false;
             }

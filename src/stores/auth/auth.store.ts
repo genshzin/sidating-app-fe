@@ -28,9 +28,13 @@ export const useAuthStore = defineStore('auth', {
         // Clear existing data before login
         clearLocalStorage();
         
+          
+        
         const response = await axios.post<CommonResponseInterface<{ token: string } & CurrentUser>>(
           `${basePostUrl}/login`, payload
         );
+
+          
 
         const respData = response.data.data;
 
@@ -38,12 +42,17 @@ export const useAuthStore = defineStore('auth', {
         const { token, ...userFields } = respData;
         this.user = userFields as CurrentUser;
 
+          
+
         toast.success(response.data.message || 'Login successful');
         this.error = null;
 
         setLocalStorage('token', this.token);
         setLocalStorage('user', this.user);
+        
+          
       } catch (error: any) {
+        
         this.error = error instanceof Error ? error.message : 'Unknown error';
         if (axios.isAxiosError(error) && error.response?.status === 401) {
           toast.warning('Login gagal: email atau kata sandi salah');

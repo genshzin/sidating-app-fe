@@ -48,11 +48,15 @@ export const usePostStore = defineStore('post', {
       this.error = null;
       try {
         const token = getAuthToken();
+
         const response = await axios.get<CommonResponseInterface<Post>>(`${basePostUrl}/${postId}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
+        
+  
         return response.data.data;
       } catch (error: any) {
+        
         if (axios.isAxiosError(error) && error.response) {
           const router = (await import('vue-router')).useRouter();
           await handleAuthError(error.response.status, router);

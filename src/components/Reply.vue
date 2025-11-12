@@ -72,7 +72,7 @@
                             </div>
                         </div>
 
-                        <!-- Edit form (shown when editing) -->
+                        <!-- Edit form -->
                         <div v-if="editingReplyId === reply.id" class="mt-2">
                             <VTextArea 
                                 :id="`edit-reply-${reply.id}`"
@@ -97,7 +97,7 @@
                             </div>
                         </div>
 
-                        <!-- Display content (shown when not editing) -->
+                        <!-- Display content  -->
                         <p v-else class="mt-2 text-gray-700 whitespace-pre-wrap">{{ reply.content }}</p>
                     </div>
                 </div>
@@ -110,6 +110,7 @@
 import { ref, computed, onMounted } from 'vue';
 import { useReplyStore } from '@/stores/reply/reply.store';
 import { useAuthStore } from '@/stores/auth/auth.store';
+import { getAuthToken, getCurrentUser } from '@/lib/auth';
 import VTextArea from '@/components/common/VTextArea.vue';
 import VButton from '@/components/common/VButton.vue';
 import type { Reply } from '@/interfaces/reply.interface';
@@ -126,8 +127,8 @@ const replyContent = ref('');
 const editingReplyId = ref<string | null>(null);
 const editContent = ref('');
 
-const isAuthenticated = computed(() => !!authStore.token);
-const currentUserId = computed(() => authStore.user?.id);
+const isAuthenticated = computed(() => Boolean(authStore.token ?? getAuthToken()));
+const currentUserId = computed(() => authStore.user?.id ?? getCurrentUser()?.id);
 
 const replies = computed(() => {
     return replyStore.replies.filter(r => r.postId === props.postId);
@@ -227,6 +228,11 @@ const getUserName = (reply: Reply) => {
         return authStore.user.name;
     }
 
+    const persisted = getCurrentUser();
+    if (reply.userProfileId === currentUserId.value && persisted?.name) {
+        return persisted.name;
+    }
+
     return 'Unknown User';
 };
 
@@ -237,6 +243,11 @@ const getUserUsername = (reply: Reply) => {
 
     if (reply.userProfileId === currentUserId.value && authStore.user?.username) {
         return authStore.user.username;
+    }
+
+    const persistedUser = getCurrentUser();
+    if (reply.userProfileId === currentUserId.value && persistedUser?.username) {
+        return persistedUser.username;
     }
 
     return 'unknown';

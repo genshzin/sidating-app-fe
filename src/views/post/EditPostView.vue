@@ -5,6 +5,7 @@ import VPostForm from '@/components/post/VPostForm.vue';
 import { usePostStore } from '@/stores/post/post.store';
 import type { PostRequest } from '@/interfaces/post.interface';
 import { canAccessPost } from '@/lib/rbac';
+import { toast } from 'vue-sonner';
 
 const route = useRoute();
 const router = useRouter();
@@ -37,14 +38,13 @@ onMounted(async () => {
 
 const updatePost = async (postData: PostRequest) => {
   try {
-    console.log('Updating post with data:', postData);
     const result = await postStore.updatePost(postId, postData);
     
     if (result) {
       router.push(`/posts/${postId}`);
     }
   } catch (error) {
-    console.error('Error in updatePost:', error);
+    toast.error('Error updating post. Please try again.');
   }
 };
 </script>

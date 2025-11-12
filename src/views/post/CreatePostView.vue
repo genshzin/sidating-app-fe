@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router';
 import VPostForm from '@/components/post/VPostForm.vue';
 import { usePostStore } from '@/stores/post/post.store';
 import type { PostRequest } from '@/interfaces/post.interface';
+import { toast } from 'vue-sonner';
 
 const router = useRouter();
 const postStore = usePostStore();
@@ -16,14 +17,13 @@ const postModel = reactive<PostRequest>({
 
 const createPost = async (postData: PostRequest) => {
   try {
-    console.log('Creating post with data:', postData);
     const result = await postStore.createPost(postData);
     
     if (result) {
       router.push('/posts');
     }
   } catch (error) {
-    console.error('Error in createPost:', error);
+    toast.error('Error creating post. Please try again.');
   }
 };
 </script>

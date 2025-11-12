@@ -36,7 +36,6 @@ export const useReplyStore = defineStore('reply', () => {
     error.value = null;
     try {
       const data = await replyService.getRepliesByPostId(postId);
-      // Update replies for this post
       replies.value = replies.value.filter(r => r.postId !== postId);
       replies.value.push(...data);
       return data;

@@ -37,9 +37,8 @@ onMounted(async () => {
     selectedUserId.value = enforcedId
   }
 })
-console.log(post)
 
-// Like button logic
+
 const likeLoading = ref(false)
 const likePost = async () => {
   if (!post.value) return
@@ -71,7 +70,6 @@ const goEdit = () => router.push(`/posts/${post.value?.id}/edit`)
       <span class="text-xs text-gray-400">{{ post.timeAgo }}</span>
     </div>
     <div class="text-lg">{{ post.caption }}</div>
-    <!-- Like user select, button and count -->
     <div class="flex items-center gap-2 mt-2">
       <template v-if="canSelectAnyUserForPost()">
         <VSelect v-model="selectedUserId" id="like-user" name="like-user" required style="min-width: 160px;">
