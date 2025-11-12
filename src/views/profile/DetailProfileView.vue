@@ -17,7 +17,6 @@ const { id: profileId } = route.params as { id: string }
 const profile = ref(undefined as undefined | UserProfile)
 
 const getProfile = async () => {
-  // debug logs removed
   const getUserProfileResponse = await userProfileStore.getProfileById(profileId as string)
   profile.value = getUserProfileResponse ?? undefined
 }
@@ -25,7 +24,6 @@ const getProfile = async () => {
 onMounted(async () => {
   await getProfile()
   if (!profile.value) {
-    // profile not found, redirecting
     router.replace('/profiles')
   }
 })
