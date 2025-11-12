@@ -54,18 +54,18 @@
                                 <span class="text-xs text-gray-500">
                                     {{ formatDate(reply.createdAt) }}
                                 </span>
-                                
+
                                 <!-- Edit/Delete buttons for reply owner -->
-                                <div v-if="canAccessReply(reply.userProfileId)" class="flex items-center space-x-1 ml-2">
-                                    <button v-if="editingReplyId !== reply.id" @click="startEditing(reply)" 
-                                        class="text-blue-500 hover:text-blue-700 text-xs px-2 py-1 rounded" 
+                                <div v-if="canAccessReply(reply.userProfileId)"
+                                    class="flex items-center space-x-1 ml-2">
+                                    <button v-if="editingReplyId !== reply.id" @click="startEditing(reply)"
+                                        class="text-blue-500 hover:text-blue-700 text-xs px-2 py-1 rounded"
                                         title="Edit reply">
                                         Edit
                                     </button>
-                                    <button @click="deleteReply(reply)" 
-                                        class="text-red-500 hover:text-red-700 text-xs px-2 py-1 rounded" 
-                                        title="Delete reply"
-                                        :disabled="replyStore.loading">
+                                    <button @click="deleteReply(reply)"
+                                        class="text-red-500 hover:text-red-700 text-xs px-2 py-1 rounded"
+                                        title="Delete reply" :disabled="replyStore.loading">
                                         Delete
                                     </button>
                                 </div>
@@ -74,23 +74,15 @@
 
                         <!-- Edit form -->
                         <div v-if="editingReplyId === reply.id" class="mt-2">
-                            <VTextArea 
-                                :id="`edit-reply-${reply.id}`"
-                                v-model="editContent" 
-                                placeholder="Edit your reply..." 
-                                :rows="3"
-                                :disabled="replyStore.loading" 
-                            />
+                            <VTextArea :id="`edit-reply-${reply.id}`" v-model="editContent"
+                                placeholder="Edit your reply..." :rows="3" :disabled="replyStore.loading" />
                             <div class="flex space-x-2 mt-2">
-                                <VButton 
-                                    @click="saveEdit(reply.id)" 
-                                    :disabled="!editContent.trim() || replyStore.loading" 
+                                <VButton @click="saveEdit(reply.id)"
+                                    :disabled="!editContent.trim() || replyStore.loading"
                                     class="text-sm bg-green-600 hover:bg-green-700 text-white px-3 py-1">
                                     Save
                                 </VButton>
-                                <VButton 
-                                    @click="cancelEdit" 
-                                    :disabled="replyStore.loading"
+                                <VButton @click="cancelEdit" :disabled="replyStore.loading"
                                     class="text-sm bg-gray-600 hover:bg-gray-700 text-white px-3 py-1">
                                     Cancel
                                 </VButton>
@@ -179,7 +171,7 @@ const saveEdit = async (replyId: string) => {
 
 const deleteReply = async (reply: Reply) => {
     if (!currentUserId.value) return;
-    
+
     const confirmed = confirm('Are you sure you want to delete this reply?');
     if (!confirmed) return;
 
@@ -196,8 +188,17 @@ const deleteReply = async (reply: Reply) => {
 
 const formatDate = (dateString: string) => {
     const date = new Date(dateString);
+
+    if (isNaN(date.getTime())) {
+        return 'Invalid date';
+    }
+
+    const timezoneOffsetMs = new Date().getTimezoneOffset() * 60 * 1000;
+    const adjustedDate = new Date(date.getTime() - timezoneOffsetMs);
+
     const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
+
+    const diffMs = now.getTime() - adjustedDate.getTime();
     const diffMins = Math.floor(diffMs / 60000);
     const diffHours = Math.floor(diffMs / 3600000);
     const diffDays = Math.floor(diffMs / 86400000);
@@ -212,11 +213,11 @@ const formatDate = (dateString: string) => {
         day: 'numeric'
     };
 
-    if (date.getFullYear() !== now.getFullYear()) {
+    if (adjustedDate.getFullYear() !== now.getFullYear()) {
         options.year = 'numeric';
     }
 
-    return date.toLocaleDateString('en-US', options);
+    return adjustedDate.toLocaleDateString('en-US', options);
 };
 
 const getUserName = (reply: Reply) => {

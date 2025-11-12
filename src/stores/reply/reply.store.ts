@@ -1,12 +1,23 @@
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
-import { replyService } from '@/services/reply.service';
+import axios from 'axios';
 import type {
   Reply,
   CreateReplyRequest,
   UpdateReplyRequest,
   DeleteReplyRequest,
+  ReplyResponse
 } from '@/interfaces/reply.interface';
+import { getAuthToken } from '@/lib/auth';
+
+const API_URL = import.meta.env.VITE_BE2_API_URL || 'http://localhost:8081/api';
+
+const getHeaders = () => {
+  const token = getAuthToken();
+  return {
+    Authorization: token ? `Bearer ${token}` : ''
+  };
+};
 
 export const useReplyStore = defineStore('reply', () => {
   const replies = ref<Reply[]>([]);
@@ -22,7 +33,10 @@ export const useReplyStore = defineStore('reply', () => {
     loading.value = true;
     error.value = null;
     try {
-      replies.value = await replyService.getAllReplies();
+      const response = await axios.get<ReplyResponse>(`${API_URL}/replies`, {
+        headers: getHeaders()
+      });
+      replies.value = Array.isArray(response.data.data) ? response.data.data : [];
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Failed to fetch replies';
       throw err;
@@ -35,7 +49,11 @@ export const useReplyStore = defineStore('reply', () => {
     loading.value = true;
     error.value = null;
     try {
-      const data = await replyService.getRepliesByPostId(postId);
+      const response = await axios.get<ReplyResponse>(`${API_URL}/replies`, {
+        params: { postId },
+        headers: getHeaders()
+      });
+      const data = Array.isArray(response.data.data) ? response.data.data : [];
       replies.value = replies.value.filter(r => r.postId !== postId);
       replies.value.push(...data);
       return data;
@@ -51,7 +69,10 @@ export const useReplyStore = defineStore('reply', () => {
     loading.value = true;
     error.value = null;
     try {
-      currentReply.value = await replyService.getReplyById(id);
+      const response = await axios.get<ReplyResponse>(`${API_URL}/replies/${id}`, {
+        headers: getHeaders()
+      });
+      currentReply.value = response.data.data as Reply;
       return currentReply.value;
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Failed to fetch reply';
@@ -65,7 +86,10 @@ export const useReplyStore = defineStore('reply', () => {
     loading.value = true;
     error.value = null;
     try {
-      const newReply = await replyService.createReply(request);
+      const response = await axios.post<ReplyResponse>(`${API_URL}/replies/create`, request, {
+        headers: getHeaders()
+      });
+      const newReply = response.data.data as Reply;
       replies.value.unshift(newReply);
       return newReply;
     } catch (err: any) {
@@ -80,7 +104,10 @@ export const useReplyStore = defineStore('reply', () => {
     loading.value = true;
     error.value = null;
     try {
-      const updatedReply = await replyService.updateReply(request);
+      const response = await axios.put<ReplyResponse>(`${API_URL}/replies/update`, request, {
+        headers: getHeaders()
+      });
+      const updatedReply = response.data.data as Reply;
       const index = replies.value.findIndex(r => r.id === request.id);
       if (index !== -1) {
         replies.value[index] = updatedReply;
@@ -101,7 +128,10 @@ export const useReplyStore = defineStore('reply', () => {
     loading.value = true;
     error.value = null;
     try {
-      await replyService.deleteReply(request);
+      await axios.delete(`${API_URL}/replies/delete`, {
+        headers: getHeaders(),
+        data: request
+      });
       replies.value = replies.value.filter(r => r.id !== request.id);
       if (currentReply.value && currentReply.value.id === request.id) {
         currentReply.value = null;
